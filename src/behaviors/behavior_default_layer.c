@@ -76,7 +76,7 @@ static int apply_default_layer_config(struct zmk_endpoint_instance endpoint) {
             break;
     }
 
-    int ret = zmk_keymap_layer_to(layer);
+    int ret = zmk_keymap_layer_to(layer, false);
     if (ret < 0) {
         LOG_WRN("Could not apply default layer from settings. Perhaps number of layers changed since configuration was saved.");
         return ret;
