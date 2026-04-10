@@ -35,6 +35,9 @@ static int save_default_layer_setting(uint8_t layer, struct zmk_endpoint_instanc
     }
 
     switch (endpoint.transport) {
+        case ZMK_TRANSPORT_NONE:
+            return -ENOTCONN;
+
         case ZMK_TRANSPORT_USB:
             __ASSERT(ZMK_ENDPOINT_USB_COUNT == 1, "Unreachable");
             default_layers.usb[0] = layer;
@@ -65,6 +68,9 @@ static int apply_default_layer_config(struct zmk_endpoint_instance endpoint) {
     uint8_t layer = 0;
 
     switch (endpoint.transport) {
+        case ZMK_TRANSPORT_NONE:
+            return 0;
+
         case ZMK_TRANSPORT_USB:
             __ASSERT(ZMK_ENDPOINT_USB_COUNT == 1, "Unreachable");
             layer = default_layers.usb[0];
@@ -122,7 +128,7 @@ static int default_layer_init(void) {
 
     settings_load_subtree("default_layer");
 
-    return apply_default_layer_config(zmk_endpoints_selected());
+    return apply_default_layer_config(zmk_endpoint_get_selected());
 }
 SYS_INIT(default_layer_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);
 
@@ -139,7 +145,7 @@ static int on_keymap_binding_pressed(
     struct zmk_behavior_binding_event event
 ) {
     int ret = 0;
-    struct zmk_endpoint_instance endpoint = zmk_endpoints_selected();
+    struct zmk_endpoint_instance endpoint = zmk_endpoint_get_selected();
 
     ret = save_default_layer_setting(binding->param1, endpoint);
     if (ret < 0) {
